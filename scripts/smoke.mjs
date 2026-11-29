@@ -429,7 +429,8 @@ const until = (page, threadId, test, what) =>
     .catch(() => {
       throw new Error(`expected ${what}`);
     });
-const GOAL_BANNER = /^(Pursuing goal|Goal set|Goal paused|Goal blocked|Goal hit a usage limit|Goal reached its token budget|Goal complete)$/;
+// The banner label can share its element with the goal's usage (tokens, time, checks).
+const GOAL_BANNER = /^(Pursuing goal|Goal set|Goal paused|Goal blocked|Goal hit a usage limit|Goal reached its token budget|Goal complete)(\s|$)/;
 const goalBanner = (page) => page.getByText(GOAL_BANNER);
 
 async function typeInto(page, view, text) {

@@ -204,7 +204,9 @@ function htmlPlugin(): Plugin[] {
       // Pre, so Vite bundles the injected module with her bootstrap, in this order.
       transformIndexHtml: {
         order: "pre",
-        handler: (html) => {
+        handler: (html, ctx) => {
+          // Other pages (the EPUB preview) don't run the app.
+          if (ctx.path !== "/index.html") return html;
           const bootstrap = '<script type="module" src="/src/bootstrap.ts"></script>';
           if (!html.includes(bootstrap)) {
             throw new Error("redesign-mock: index.html no longer loads /src/bootstrap.ts");
@@ -220,9 +222,9 @@ function htmlPlugin(): Plugin[] {
       name: "redesign-mock:html-meta",
       transformIndexHtml: {
         order: "post",
-        handler: (html) =>
+        handler: (html, ctx) =>
           html
-            .replace(/<title>[^<]*<\/title>/, "<title>T3 Code redesign (mock preview)</title>")
+            .replace(/<title>[^<]*<\/title>/, (title) => (ctx.path === "/index.html" ? "<title>T3 Code redesign (mock preview)</title>" : title))
             .replace(
               "</head>",
               `  <meta name="robots" content="noindex, nofollow" />\n    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />\n  </head>`,
@@ -317,6 +319,10 @@ function mergeCycles(boot: ReadonlySet<string>, importsOf: (id: string) => Reado
   );
 }
 
+/** The app page's entry chunk; other pages (the EPUB preview) are not part of a first visit. */
+const isAppEntry = (chunk: { isEntry: boolean; facadeModuleId: string | null }): boolean =>
+  chunk.isEntry && chunk.facadeModuleId === NodePath.join(webRoot, "index.html");
+
 /** Static imports of the given chunks, followed to the end. */
 function staticClosure(bundle: Record<string, { type: string; imports?: ReadonlyArray<string> }>, roots: Iterable<string>): Set<string> {
   const seen = new Set<string>();
@@ -349,7 +355,7 @@ function bootChunks(command: "build" | "serve"): { plugins: Plugin[]; groups: Ch
           config: () => ({ build: { write: false } }),
           generateBundle(_options, bundle) {
             const chunks = Object.values(bundle).flatMap((output) => (output.type === "chunk" ? [output] : []));
-            const entries = chunks.filter((chunk) => chunk.isEntry);
+            const entries = chunks.filter(isAppEntry);
             const main = chunks.find((chunk) => chunk.moduleIds.includes(MAIN));
             if (!main) this.error(`redesign-mock: no chunk holds ${NodePath.relative(webRoot, MAIN)}`);
             const shellFiles = staticClosure(bundle, entries.map((chunk) => chunk.fileName));
@@ -413,7 +419,7 @@ function bootChunks(command: "build" | "serve"): { plugins: Plugin[]; groups: Ch
         generateBundle(_options, bundle) {
           const chunks = Object.values(bundle).flatMap((output) => (output.type === "chunk" ? [output] : []));
           // The failure this grouping could cause: the entry loading app code before the bootstrap.
-          const entryFiles = staticClosure(bundle, chunks.filter((chunk) => chunk.isEntry).map((chunk) => chunk.fileName));
+          const entryFiles = staticClosure(bundle, chunks.filter(isAppEntry).map((chunk) => chunk.fileName));
           const leaked = chunks.find((chunk) => entryFiles.has(chunk.fileName) && chunk.name.startsWith("boot-"));
           if (leaked) this.error(`redesign-mock: the HTML entry statically imports the boot chunk ${leaked.fileName}`);
           // And the one it exists to prevent: a first visit growing. Every module main loads

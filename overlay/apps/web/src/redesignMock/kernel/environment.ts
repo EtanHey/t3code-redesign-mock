@@ -150,6 +150,8 @@ export class MockEnvironment {
       ready: Effect.void,
       probe: Effect.void,
       inboundFrames: Effect.succeed(0),
+      // The mock answers every request at once, so none is ever outstanding.
+      awaitingReply: Effect.succeed(false),
       closed: Effect.never,
     };
   }

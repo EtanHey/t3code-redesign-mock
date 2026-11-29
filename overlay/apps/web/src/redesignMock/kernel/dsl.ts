@@ -35,12 +35,25 @@ import {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
-import { assistantItem as upstreamAssistantItem, userItem as upstreamUserItem } from "../../../test/fakeEnvironment";
+import { assistantItem as upstreamAssistantItem } from "../../../test/fakeEnvironment";
 import { ago, plus, spanMs, type Span } from "./clock";
 import { DEFAULT_MODEL, projectIdOf, PLANTED_PROJECTS, type PlantedProjectKey } from "./constants";
 import type { ScenarioMeta, ThreadDefinition, ThreadRpcAnswers } from "./definitions";
 import { attemptStatusOf, runPlumbing } from "./plumbing";
 import type { RunScript } from "./script";
+
+/** Upstream's user message item, which it no longer exports: its assistant item's base, as a user message. */
+function upstreamUserItem(...[threadId, runId, id, ordinal, text]: Parameters<typeof upstreamAssistantItem>) {
+  const { type: _type, streaming: _streaming, ...rest } = upstreamAssistantItem(threadId, runId, id, ordinal, text);
+  return {
+    ...rest,
+    type: "user_message" as const,
+    attachments: [],
+    inputIntent: "turn_start" as const,
+    createdBy: "user" as const,
+    creationSource: "web" as const,
+  };
+}
 
 /** The provider session planted requests answer through. */
 export const MOCK_PROVIDER_SESSION = ProviderSessionId.make("mock-provider-session");

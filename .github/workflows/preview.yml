@@ -59,6 +59,10 @@ jobs:
           version=$(sed -nE 's/^  vite-plus: ([0-9]+\.[0-9]+\.[0-9]+)$/\1/p' upstream/pnpm-workspace.yaml)
           test -n "$version"
           bash scripts/ci-run.sh npm install -g "vite-plus@$version"
+          # vite-plus 1.8 installed through npm no longer brings its own pnpm; use upstream's pinned one.
+          pnpm=$(jq -r '.packageManager // empty' upstream/package.json | sed -nE 's/^pnpm@([0-9]+\.[0-9]+\.[0-9]+).*$/\1/p')
+          test -n "$pnpm"
+          bash scripts/ci-run.sh npm install -g "pnpm@$pnpm"
       - uses: actions/cache@v4
         if: steps.changes.outputs.build == 'true'
         with:
