@@ -1,0 +1,1 @@
+export{t as default}from"./OfficeViewer-Bdf2fcap.js";

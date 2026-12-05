@@ -1,0 +1,1 @@
+import{t as e}from"./SettingsPanels-CPeiQs6s.js";var t=e;export{t as component};

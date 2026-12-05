@@ -1,0 +1,1 @@
+import{Kl as e}from"./boot-app-EUCDd71o.js";var t=e;export{t as component};

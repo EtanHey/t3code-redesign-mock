@@ -1,0 +1,1 @@
+import{i as e}from"./rolldown-runtime-COiEfhsA.js";import{i as t,l as n}from"./boot-react-DDOdOKL4.js";import{Wr as r,gi as i,xi as a}from"./boot-app-EUCDd71o.js";var o=t(),s=e(n());function c(){let e=(0,o.c)(4),t=i(),n;e[0]===t.search?n=e[1]:(n=a(t.search),e[0]=t.search,e[1]=n);let c=n,l;return e[2]===c?l=e[3]:(l=(0,s.jsx)(r,{...c}),e[2]=c,e[3]=l),l}export{c as component};
