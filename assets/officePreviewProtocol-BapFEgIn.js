@@ -1,0 +1,1 @@
+function e(e){return e===`ipynb`||e===`rtf`?8388608:52428800}export{e as t};

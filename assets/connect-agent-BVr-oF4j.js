@@ -1,0 +1,1 @@
+import{Ds as e}from"./boot-app-Dqjyflgi.js";var t=e;export{t as component};

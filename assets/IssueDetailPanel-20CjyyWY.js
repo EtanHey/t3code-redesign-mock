@@ -1,0 +1,1 @@
+export{t as IssueDetailPanel}from"./IssueDetailPanel-w44I5C6v.js";

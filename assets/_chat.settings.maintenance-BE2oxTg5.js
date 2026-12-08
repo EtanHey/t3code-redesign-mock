@@ -1,0 +1,1 @@
+import{o as e}from"./SettingsPanels-BETu0SiE.js";var t=e;export{t as component};

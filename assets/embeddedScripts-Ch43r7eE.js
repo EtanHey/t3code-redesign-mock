@@ -1,0 +1,1 @@
+export{Sr as embeddedScripts,Cr as withEmbeddedScripts}from"./boot-packages-CilBu4q3.js";

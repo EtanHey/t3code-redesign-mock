@@ -1,0 +1,1 @@
+export{l as PullRequestDetailPanel}from"./IssueDetailPanel-w44I5C6v.js";
